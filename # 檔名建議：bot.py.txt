@@ -1,0 +1,57 @@
+# 檔名建議：bot.py
+import asyncio
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    MessageHandler,
+    filters,
+    ContextTypes
+)
+
+# 這裡填你的 token
+TOKEN = "8582055648:AAFsaAhVjHh8LKrIezsOX8qF6S4BD9-UeVk"
+
+
+# /start 指令
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "嗨！我是你的新機器人～\n"
+        "目前會的功能：\n"
+        "/start - 顯示這個訊息\n"
+        "/help  - 顯示幫助\n"
+        "或是隨便打字我都會回你哦～"
+    )
+
+
+# /help 指令
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("目前還在開發中～有什麼想要的功能告訴我吧！")
+
+
+# 收到任何文字訊息都回應
+async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_text = update.message.text
+    reply = f"你剛剛說：{user_text}\n\n我收到囉～ (￣▽￣)"
+    await update.message.reply_text(reply)
+
+
+async def main():
+    # 建立應用程式
+    app = Application.builder().token(TOKEN).build()
+
+    # 註冊指令
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+
+    # 收到一般文字訊息就呼叫 echo
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
+
+    print("機器人已經啟動！按 Ctrl+C 結束")
+
+    # 使用 polling 方式啟動（最簡單，適合初學/測試）
+    await app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
